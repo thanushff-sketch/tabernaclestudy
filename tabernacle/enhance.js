@@ -173,8 +173,12 @@ const origGo = (typeof go === "function") ? go : null;
 window.addEventListener("hashchange", ()=> enhRouter(), false);
 function enhRouter(){
   if (location.hash === "#history"){
+    // pages.js (separate-pages module) renders the expanded history page
     const app = document.getElementById("app");
     if (!app) return;
+    if (typeof window.TABERNACLE_PAGES !== "undefined" && typeof pgHistory === "function"){
+      try { if (typeof pgRender === "function") { pgRender(); return; } } catch(e){}
+    }
     // pause 3D if running
     try{ if (typeof unmount3D === "function") unmount3D(); }catch(e){}
     app.innerHTML = historyView();
