@@ -401,8 +401,18 @@ const VERSES = {
 
 let verseTip = null, verseHideTimer = null;
 function refKey(s){
-  const m = String(s).trim().match(/^((?:1|2|3)\s)?\s*([A-Za-z]+)\.?\s*(\d+)(?::(\d+))?$/);
+  const raw = String(s).trim();
+  /* comma lists like "Ex 25:33, 35" -> first reference */
+  const comma = raw.match(/^((?:(?:1|2|3)\s)?\s*[A-Za-z]+\.?\s*\d+:\d+)\s*,/);
+  if (comma) return refKey(comma[1]);
+  /* ranges like "Ex 25:31–40" or "Lev 1:3-9" -> resolve to the first verse so the
+     tooltip shows real text instead of nothing (the full range opens on BibleGateway) */
+  const range = raw.match(/^((?:1|2|3)\s)?\s*([A-Za-z]+)\.?\s*(\d+):(\d+)\s*[–—-]\s*(\d+)(?::(\d+))?$/);
+  if (range) return refKey((range[1]||"") + range[2] + " " + range[3] + ":" + range[4]);
+  const m = raw.match(/^((?:1|2|3)\s)?\s*([A-Za-z]+)\.?\s*(\d+)(?::(\d+))?$/);
   if (!m) return null;
+  /* chapter-only like "Lev 1" -> Lev 1:1 */
+  if (!m[4]) return refKey((m[1]||"") + m[2] + " " + m[3] + ":1");
   const book = {"Gen":"Gen","Ge":"Gen","Ex":"Ex","Exo":"Ex","Lev":"Lev","Le":"Lev","Num":"Num","Nu":"Num","Deut":"Deut","Dt":"Deut","Jos":"Jos","Josh":"Jos","Judg":"Judg","Jdg":"Judg","Ruth":"Ruth","1Sam":"1 Sam","1Sam":"1 Sam","1Sam":"1 Sam","2Sam":"2 Sam","1Ki":"1 Ki","1King":"1 Ki","2Ki":"2 Ki","1Chr":"1 Chr","2Chr":"2 Chr","Ezra":"Ezra","Neh":"Neh","Esth":"Est","Job":"Job","Ps":"Ps","Psa":"Ps","Pro":"Pro","Prov":"Pro","Eccl":"Eccl","Song":"Song","Isa":"Isa","Is":"Isa","Jer":"Jer","Lam":"Lam","Ezek":"Ezek","Eze":"Ezek","Ezk":"Ezek","Dan":"Dan","Hos":"Hos","Joel":"Joel","Amos":"Amos","Obad":"Oba","Jon":"Jon","Mic":"Mic","Nah":"Nah","Hab":"Hab","Zeph":"Zeph","Hag":"Hag","Zech":"Zech","Zec":"Zech","Mal":"Mal","Mt":"Mt","Matt":"Mt","Mk":"Mk","Mark":"Mk","Lk":"Lk","Luke":"Lk","Jn":"Jn","John":"Jn","Ac":"Ac","Acts":"Ac","Rom":"Rom","Ro":"Rom","1Cor":"1 Cor","1Co":"1 Cor","2Cor":"2 Cor","1Th":"1 Th","2Th":"2 Th","1Tim":"1 Tim","2Tim":"2 Tim","Tit":"Tit","Titus":"Tit","Phlm":"Phlm","Heb":"Heb","Jas":"Jas","Jam":"Jas","1Pet":"1 Pet","1Pt":"1 Pet","2Pet":"2 Pet","1Jn":"1 Jn","1John":"1 Jn","2Jn":"2 Jn","3Jn":"3 Jn","Jude":"Jude","Rev":"Rev","Re":"Rev","Rev_":"Rev"};
   const b = book[m[2]] || m[2];
   return (m[1]?m[1].trim()+" ":"") + b + " " + m[3] + (m[4]?":"+m[4]:"");
@@ -437,6 +447,11 @@ function hideVerse(){ if (verseTip){ verseTip.remove(); verseTip = null; } }
    5. BACK BUTTON + topic photo + wiring
    ------------------------------------------------------------ */
 function makeBackBtn(){
+  /* The single site router (site-router.js) now draws ONE back arrow at the
+     top-left of every inner page. Keep this function as a no-op so the old
+     bottom-left pill does not appear twice. */
+  document.querySelectorAll("#enh-back").forEach(x => x.remove());
+  return;
   const te = (typeof LANG !== "undefined" && LANG === "te");
   const b = document.createElement("button");
   b.id = "enh-back";
@@ -533,4 +548,8 @@ setTimeout(boot, 400);
    EXPORTS (additive) — expose internals for studies.js
    ------------------------------------------------------------ */
 window.ENH = { VERSES, refKey, showVerse, hideVerse, bindEnh, makeBackBtn };
+/* expose the verse table globally so additive modules (pages.js, studies.js,
+   content-deep.js) can extend it — it was IIFE-scoped before, so their
+   `typeof VERSES === "object"` checks silently skipped. */
+window.VERSES = VERSES;
 })();

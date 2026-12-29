@@ -705,6 +705,7 @@ const ROUTES = {
   "study-eden": studyEden,
   "study-jesus": studyJesus
 };
+window.STUDY_ROUTES = ROUTES;   /* exposed for the additive content module */
 function studiesRouter(){
   const h = location.hash.slice(1);
   const view = ROUTES[h];
@@ -720,6 +721,15 @@ function studiesRouter(){
 window.addEventListener("hashchange", ()=> setTimeout(studiesRouter, 5), false);
 document.addEventListener("DOMContentLoaded", ()=> setTimeout(studiesRouter, 80));
 setTimeout(studiesRouter, 120);
+/* defer to the single site router: it draws the one page and sets dataset.study,
+   so this check simply passes through instead of redrawing. */
+const _srStudiesRouter = studiesRouter;
+studiesRouter = function(){
+  const a = document.getElementById("app");
+  const h = location.hash.slice(1);
+  if (a && (h in ROUTES) && a.dataset.study === h) return;
+  return _srStudiesRouter.apply(this, arguments);
+};
 // late safety net — if the site's render() re-runs (e.g. language switch), re-apply
 (function(){
   let lastLang = (typeof LANG !== "undefined" ? LANG : "en");

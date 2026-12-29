@@ -100,6 +100,19 @@ function rtSection(id){
    3. PAGE RENDER — exactly one view in #app, like Eden / Jesus
    ------------------------------------------------------------ */
 function rtRender(){
+  /* defer to the single site router (site-router.js) — it draws one page per
+     hash and sets dataset.rt, so nothing here stacks views any more. */
+  {
+    const raw0 = location.hash.replace(/^#/, "");
+    const a0 = document.getElementById("app");
+    if (a0 && PAGES[raw0] && a0.dataset.rt === raw0) return;
+    if (typeof window.TABERNACLE_SITE_ROUTER !== "undefined" &&
+        typeof stageHTML === "function" && (raw0 === "home")) {
+      /* site-router owns home; just make sure our nav is in place */
+      try { rtNavButtons(); } catch(e){}
+      return;
+    }
+  }
   const raw = location.hash.replace(/^#/, "");
   if (!raw) { location.replace("#home"); return; }
   if (FOREIGN.test(raw)) return;              /* not ours — leave it alone */

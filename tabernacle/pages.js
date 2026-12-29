@@ -25,9 +25,16 @@ const PG_esc = (s) => String(s == null ? "" : s)
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 const PG_img = (name, alt, cls) => {
-  const f = (typeof IMAGES === "object" && IMAGES[name]) ? IMAGES[name]
-          : "images/" + name + ".jpg";
-  return `<img loading="lazy" src="${PG_esc(f)}" alt="${PG_esc(alt)}"` +
+  /* image key -> file. Studies keys live in images/studies/, the rest in images/.
+     (These keys are the ones already used by studies.js for images/studies/*.jpg.) */
+  const STUDY_KEYS = /^(heavenly|jesus|eden)-/;
+  let f = (typeof IMAGES === "object" && IMAGES[name]) ? IMAGES[name] : "";
+  if (!f){
+    const base = String(name || "");
+    if (/^https?:\/\//.test(base)) f = base;
+    else f = (STUDY_KEYS.test(base) ? "images/studies/" : "images/") + base + ".jpg";
+  }
+  return `<img loading="lazy" src="${PG_esc(f)}" data-pg-key="${PG_esc(name)}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='images/${PG_esc(name)}.jpg'}else{this.style.display='none'}" alt="${PG_esc(alt)}"` +
          (cls ? ` class="${PG_esc(cls)}"` : "") +
          ` style="width:100%;display:block;border-radius:10px;object-fit:cover;aspect-ratio:4/3">`;
 };
@@ -554,11 +561,12 @@ function pgStory(){
         <div class="pg-chbody">
           <h2>${PG_esc(T?s[1]:s[0])}</h2>
           <div class="pg-chrefs">${PG_refs(s[2].split(";").map(x=>x.trim()))}</div>
-          <p>${s[3]}</p>
-          <div class="pg-lesson">${PG_t("The thread: ","దారం: ")}<em>${PG_esc(s[5])}</em></div>
+          <p>${s[4]}</p>
+          ${T && s[5] ? `<p class="te">${s[5]}</p>` : ""}
+          <div class="pg-lesson">${PG_t("The thread: ","దారం: ")}<em>${PG_esc(T?(s[7]||s[6]):s[6])}</em></div>
         </div>
         <figure class="pg-chfig">
-          ${PG_img(s[4], T?s[1]:s[0])}
+          ${PG_img(s[3], T?s[1]:s[0])}
         </figure>
       </article>`).join("")}
     </div>
@@ -795,6 +803,8 @@ const PG_ROUTES = {
   "altar":      pgAltar,
   "story":      pgStory
 };
+window.PG_ROUTES = PG_ROUTES;   /* exposed for the additive content module */
+window.pgHistory = pgHistory;  /* exposed for the additive content module */
 
 function pgBind(root){
   const host = root || document.getElementById("app");
@@ -921,8 +931,17 @@ function pgNavLabels(){
   } else setTimeout(boot, 40);
   setTimeout(boot, 400);
 
-  window.addEventListener("hashchange", ()=> setTimeout(()=>{ pgRender(); pgNavButtons(); pgNavLabels(); }, 12), false);
+window.addEventListener("hashchange", ()=> setTimeout(()=>{ pgRender(); pgNavButtons(); pgNavLabels(); }, 12), false);
   setTimeout(pgRender, 200);
+  /* defer to the single site router: if our page is already drawn (dataset.pg),
+     don't redraw and don't stack views. */
+  const _srPgRender = pgRender;
+  pgRender = function(){
+    const a = document.getElementById("app");
+    const h = location.hash.replace(/^#/,"");
+    if (a && (h === "history" || PG_ROUTES[h]) && a.dataset.pg === h) return;
+    return _srPgRender.apply(this, arguments);
+  };
 
   /* safety net: language switch or a re-render of the original app must not
      wipe our page — restore it, and re-bind the hover engine */
