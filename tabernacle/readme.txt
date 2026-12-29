@@ -70,6 +70,35 @@ WHAT WAS *NOT* CHANGED
   bottom of index.html and remove details.js / details2.js / enhance.js /
   images/. The original site returns to how it was.
 
+NEW — SEPARATE PAGES (router.js)
+--------------------------------
+The site used to be one long page: the header buttons (3D Tabernacle,
+Roadmap, Walk the Tabernacle, Study Method, The Camp) only scrolled up and
+down inside that single page. Now every button switches to its own page,
+exactly like the Eden / Jesus / History pages already did.
+
+  #home      Home        — the goal + introduction, with the 3D Tabernacle
+                           placed in the middle of the page (not at the top)
+  #stage     3D Tabernacle
+  #plan      Walk the Tabernacle
+  #roadmap   Roadmap     — search box and all 15 parts still work here
+  #method    Study Method
+  #camp      The Camp
+
+Every old link still works — #plan, #roadmap, #method, #camp and #stage all
+open their own page. Topic pages (#topic-1 … #topic-80), part pages
+(#part-1 … #part-15), #3d-ark, #history, #walkthrough, #study, #altar,
+#lampstand, #story, #study-heavenly, #study-eden and #study-jesus are
+untouched.
+
+The "Diagram" header button is no longer highlighted — it now looks the same
+as every other button in the menu (it still opens the reference diagram).
+
+Nothing was deleted: router.js only adds behaviour on top of the original
+code. To undo it, remove the single line
+  <script src="router.js"></script>
+from the bottom of index.html and the original single-page behaviour returns.
+
 EDITING THE CONTENT
 --------------------
 - To edit a topic's notes: open details.js or details2.js, find the topic

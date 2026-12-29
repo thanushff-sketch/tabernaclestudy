@@ -206,7 +206,8 @@ h1,h2,h3{letter-spacing:.03em}
 .bar{background:rgba(5,18,60,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(227,189,90,.28)}
 .brand{font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:17px;color:#f3d77a}
 .nav button{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.nav .ref-mini{border:1px solid rgba(227,189,90,.5);border-radius:999px;color:#f3d77a}
+/* Diagram button uses the same plain style as every other nav button
+   (border + gold colour removed so it is no longer highlighted) */
 .lang button[aria-pressed="true"]{background:var(--gold);color:#07163a}
 .btn{background:var(--gold);color:#07163a;border-color:var(--gold);font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .btn.ghost{background:rgba(10,36,110,.4);color:#fff;border-color:rgba(255,255,255,.55)}
@@ -1426,4 +1427,5 @@ render();
 <script src="enhance.js"></script>
 <script src="studies.js"></script>
 <script src="pages.js"></script>
+<script src="router.js"></script>
 </body></html>
