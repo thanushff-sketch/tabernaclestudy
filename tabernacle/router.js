@@ -39,9 +39,14 @@ const rtEsc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">
    1. HOME — the landing page (goal + intro, then the 3D stage
       sits in the middle of the page, not at the very top)
    ------------------------------------------------------------ */
+/* the moving 3D Tabernacle leads the home page — the goal section follows it */
 function rtHome(){
   const te = rtLang() === "te";
+  let stage = "";
+  try { stage = (typeof stageHTML === "function") ? stageHTML() : ""; } catch(e){ stage = ""; }
   return `
+  ${stage}
+
  <section class="block"><div class="wrap">
   <div class="sec-head"><div><div class="eyebrow">${te?"మన లక్ష్యం":"Our goal"}</div>
   <h2>${te?"మనం అర్థం చేసుకోవలసినవి":"Six things we will understand"}</h2></div></div>
@@ -60,9 +65,7 @@ function rtHome(){
     <button class="chip" data-rt-go="history">${te?"చరిత్రం":"History"}</button>
     <button class="chip" data-rt-go="study">${te?"అధ్యయనం":"Study"}</button>
   </div>
- </div></section>
-
-${stageHTML()}`;
+ </div></section>`;
 }
 
 /* ------------------------------------------------------------

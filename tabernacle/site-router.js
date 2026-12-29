@@ -81,10 +81,13 @@ window.TABERNACLE_SITE_ROUTER = true;
     let stage = "";
     try { stage = (typeof stageHTML === "function") ? stageHTML() : ""; } catch (e) { stage = ""; }
 
+    /* the moving 3D Tabernacle leads the home page — the goal section follows it */
     return `
+  ${stage}
+
   <section class="block"><div class="wrap">
     <div class="sec-head"><div>
-      <div class="eyebrow">${te ? "మన లక్ష్యం" : "Our goal"}</div>
+      <div class="eyebrow">${te ? "\u0c2e\u0c28 \u0c32\u0c15\u0c4d\u0c37\u0c4d\u0c2f\u0c02" : "Our goal"}</div>
       <h2>${te ? "మనం అర్థం చేసుకోవలసినవి" : "Six things we will understand"}</h2>
     </div></div>
     <div class="goals">
@@ -101,12 +104,9 @@ window.TABERNACLE_SITE_ROUTER = true;
     </div>
   </div></section>
 
-  <!-- the moving 3D Tabernacle stays on the home page, in the middle -->
-  ${stage}
-
   <section class="block"><div class="wrap">
     <div class="sec-head"><div>
-      <div class="eyebrow">${te ? "ముందుకు" : "Continue"}</div>
+      <div class="eyebrow">${te ? "\u0c2e\u0c41\u0c02\u0c26\u0c41\u0c15\u0c41" : "Continue"}</div>
       <h2>${te ? "గుడారం లోపలి విషయాలు" : "Go deeper"}</h2>
     </div></div>
     <div class="sr-links">
