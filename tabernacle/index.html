@@ -211,7 +211,8 @@ h1,h2,h3{letter-spacing:.03em}
 .lang button[aria-pressed="true"]{background:var(--gold);color:#07163a}
 .btn{background:var(--gold);color:#07163a;border-color:var(--gold);font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .btn.ghost{background:rgba(10,36,110,.4);color:#fff;border-color:rgba(255,255,255,.55)}
-.part,.plan-box,.plan-info,.camp-box,.card,.topic-row,.acc,.result,.te-intro,.method,.distinct div,.quiz{background:var(--surface);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* glass panels: translucent surface kept; the live backdrop blur was the single biggest paint cost on long pages, so it is replaced by a slightly denser surface */
+.part,.plan-box,.plan-info,.camp-box,.card,.topic-row,.acc,.result,.te-intro,.method,.distinct div,.quiz{background:rgba(20,56,150,.46)}
 .method div{background:transparent}
 .method{background:rgba(143,180,255,.2)}
 .part h3,.topic-row .t,.result{color:#fff}
@@ -745,7 +746,7 @@ ${bannerHTML(topicSpot(n),x.en,t("topic")+" "+n,p.pic)}
 function render(){
  unmount3D();
  document.documentElement.lang=LANG;
- setTimeout(()=>{if(!document.getElementById("stage")&&ensure3D()&&!G.thumbs){G.thumbs="pending";setTimeout(captureThumbs,1200)}},400);
+ setTimeout(()=>{if(!document.getElementById("stage")&&G&&!G.thumbs){G.thumbs="pending";setTimeout(captureThumbs,2500)}},400);
  document.getElementById("lang-en").setAttribute("aria-pressed",LANG==="en");
  document.getElementById("lang-te").setAttribute("aria-pressed",LANG==="te");
  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
@@ -809,14 +810,14 @@ buildBg();
 let raf;
 function stars(){
  const c=document.getElementById("stars");if(!c)return;cancelAnimationFrame(raf);
- const x=c.getContext("2d"),dpr=Math.min(2,window.devicePixelRatio||1);
+ const x=c.getContext("2d"),dpr=Math.min(1.5,window.devicePixelRatio||1);
  const size=()=>{c.width=c.offsetWidth*dpr;c.height=c.offsetHeight*dpr};size();
- const P=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,v:Math.random()*.0006+.0002,a:Math.random()}));
+ const P=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,v:Math.random()*.0006+.0002,a:Math.random()}));
  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
  (function f(){x.clearRect(0,0,c.width,c.height);
   const gr=x.createRadialGradient(c.width*.82,c.height,0,c.width*.82,c.height,c.height*1.1);gr.addColorStop(0,"rgba(217,140,60,.35)");gr.addColorStop(1,"rgba(217,140,60,0)");x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);
   for(const p of P){if(!still){p.y-=p.v;if(p.y<0)p.y=1}x.globalAlpha=.4+.6*Math.abs(Math.sin(p.a+=.01));x.fillStyle="#f0d58a";x.beginPath();x.arc(p.x*c.width,p.y*c.height,p.r*dpr,0,7);x.fill()}
-  x.globalAlpha=1;if(!still&&document.getElementById("stars")===c)raf=requestAnimationFrame(f)})();
+  x.globalAlpha=1;if(!still&&!document.hidden&&document.getElementById("stars")===c)raf=requestAnimationFrame(f)})();
 }
 /* ================= 3D EXPLORER · CONTENT =================
    cam: [targetX, targetY, targetZ, distance, azimuthDeg, elevationDeg]  (1 unit = 1 cubit, east = +x)
@@ -1021,8 +1022,10 @@ function ensure3D(){
 function build3D(){
  const T=THREE;
  const canvas=document.createElement("canvas");
- const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ /* GPU cost control: antialias only on desktop-class DPR, pixel ratio capped at 1.5 */
+ const renderer=new T.WebGLRenderer({canvas,antialias:(window.devicePixelRatio||1)<=1.5,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene();scene.fog=new T.FogExp2(0x2a56a8,.0026);
@@ -1063,7 +1066,7 @@ function build3D(){
 
  /* lights */
  scene.add(new T.HemisphereLight(0x8fb2ff,0x6e5c42,.8));
- const sun=new T.DirectionalLight(0xffdca8,2.5);sun.position.set(70,80,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ const sun=new T.DirectionalLight(0xffdca8,2.5);sun.position.set(70,80,70);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:260});sun.shadow.bias=-.0004;scene.add(sun);
  const rim=new T.DirectionalLight(0x7aa2ff,1.1);rim.position.set(-90,35,-30);scene.add(rim);
  const fireLight=new T.PointLight(0xffa04a,2.4,80);fireLight.position.set(-17,16,0);scene.add(fireLight);
@@ -1312,7 +1315,10 @@ function mount3D(){
  if(!g){document.getElementById("stage").classList.add("nogl");tc&&(tc.hidden=true);document.getElementById("t-reset").hidden=true;return}
  wrap.appendChild(g.canvas);
  const resize=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h||(w===g.w&&h===g.h))return;g.w=w;g.h=h;g.renderer.setSize(w,h,false);g.camera.aspect=w/h;g.camera.updateProjectionMatrix();g.camera.fov=w<700?58:46;g.camera.updateProjectionMatrix()};
+ g.w=0;g.h=0; /* force a fresh size when the stage is re-mounted on another page */
  new ResizeObserver(resize).observe(wrap);resize();
+ /* first frame: size the camera before anything is drawn so the model is never rendered black/unsized */
+ applyCam();g.renderer.render(g.scene,g.camera);
  setCut(false);g.tw=null;g.idleAt=0;
  const cm=g.cam;Object.assign(cm,{d:OVERVIEW.d,az:OVERVIEW.az*D2R,el:OVERVIEW.el*D2R});cm.t.set(...OVERVIEW.t);
  // pointer handling
@@ -1333,11 +1339,16 @@ function mount3D(){
   for(const h of ray.intersectObjects(g.sanct.children,true)){let o=h.object,ok=true;while(o){if(o.visible===false){ok=false;break}o=o.parent}if(!ok)continue;if(h.object.isSprite)continue;const id=h.object.userData.spot;if(id)return id}return null}
  let hoverT=0;function hover(e){const n=performance.now();if(n-hoverT<80)return;hoverT=n;cv.style.cursor=pickAt(e)?"pointer":"grab"}
  // loop
- const vis=new IntersectionObserver(en=>{g.running=en[0].isIntersecting&&!document.hidden;if(g.running){cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop)}});vis.observe(wrap);
+ const vis=new IntersectionObserver(en=>{g.running=en[0].isIntersecting&&!document.hidden;if(g.running){cancelAnimationFrame(RAF);g.last=performance.now();RAF=requestAnimationFrame(loop)}});vis.observe(wrap);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){g.running=false;cancelAnimationFrame(RAF)}else{g.running=true;g.last=performance.now();cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop)}});
  g.running=true;g.last=performance.now();
  const v3=new g.T.Vector3();
+ let lastT=0; /* idle throttle: while nothing moves, redraw at ~30 fps instead of 60 */
  function loop(now){
-  if(!g.running)return;RAF=requestAnimationFrame(loop);
+  if(!g.running)return;
+  const busy=!!g.tw||MODE==="diving"||now<g.idleAt||now-lastT>=33;
+  if(!busy){RAF=requestAnimationFrame(loop);return}
+  lastT=now;
   const dt=Math.min(.05,(now-g.last)/1000);g.last=now;
   stepTween(now);
   if(MODE==="overview"&&!g.tw&&now>g.idleAt)cm.az+=dt*.045;
@@ -1353,18 +1364,18 @@ function mount3D(){
   g.lampFlames.forEach((f,i)=>{const k=1+Math.sin(t*8+i*2.1)*.1;f.scale.set(.4*k,.7*k,1)});
   g.lLight.intensity=1.6+Math.sin(t*5)*.12;g.arkLight.intensity=1.4+Math.sin(t*1.6)*.25;g.aGlow2.material.opacity=.62+Math.sin(t*1.6)*.12;
   g.smoke.forEach(s=>{const p=((t*.12+s.userData.p)%1);s.position.set(Math.sin(p*7+s.userData.p*9)*.25*p*3,2.4+p*6,0);s.scale.setScalar(.8+p*3);s.material.opacity=.55*(1-p)});
-  const ep=g.eP;for(let i=0;i<ep.length/3;i++){ep[i*3+1]+=g.eS[i]*60*dt;ep[i*3]+=Math.sin(t+i)*dt*.8;if(ep[i*3+1]>60){ep[i*3+1]=0;ep[i*3]=(Math.random()-.5)*14}}g.embers.geometry.attributes.position.needsUpdate=true;
+  const ep=g.eP;for(let i=0;i<ep.length/3;i++){ep[i*3+1]+=g.eS[i]*60*dt;ep[i*3+2]=ep[i*3+2];ep[i*3]+=Math.sin(t+i)*dt*.8;if(ep[i*3+1]>60){ep[i*3+1]=0;ep[i*3]=(Math.random()-.5)*14}}g.embers.geometry.attributes.position.needsUpdate=true;
   g.renderer.render(g.scene,g.camera);
-  // markers
-  const showM=MODE==="overview",w=g.w,h=g.h;
+  // markers — projected through the same (offset) camera the canvas uses
+  const showM=MODE==="overview",w=g.w,h=g.h; /* camera.project() already includes setViewOffset */
   mkEls.forEach((el,i)=>{const s=SP[i];
    let vis2=showM&&(!s.cut||g.cut||s.id==="holy");
    if(vis2){v3.set(...s.mark).project(g.camera);vis2=v3.z<1&&Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05;if(vis2)el.style.transform=`translate(${((v3.x*.5+.5)*w).toFixed(1)}px,${((-v3.y*.5+.5)*h).toFixed(1)}px)`}
    el.classList.toggle("off",!vis2)});
+  RAF=requestAnimationFrame(loop);
  }
  RAF=requestAnimationFrame(loop);
- // thumbnails from the model, rendered once in the background
- if(!g.thumbs){g.thumbs="pending";setTimeout(captureThumbs,1600)}else refreshThumbs();
+
 }
 
 /* ---------- renders of the 3D model used as pictures across the site ---------- */
@@ -1383,11 +1394,12 @@ function captureThumbs(){
  const jobs=[["overview",null]];SP.forEach(s=>VIEWKEYS.forEach(([k])=>jobs.push([k,s])));
  const step=()=>{
   if(!G||!jobs.length){G.thumbs="ready";refreshThumbs();return}
-  if(MODE==="diving"||(G.tw)){setTimeout(step,400);return}
+  /* render thumbnails only while the user is idle, one small frame at a time, so the main loop never stutters */
+  if(MODE!=="overview"||(G.tw)||performance.now()<G.idleAt||document.hidden||!G.running){setTimeout(step,500);return}
   const [k,s]=jobs.shift();
-  try{if(k==="overview"){THUMBS._overview=snap({cut:false},"overview",960,540)}else{(THUMBS[s.id]=THUMBS[s.id]||{})[k]=snap(s,k,k==="front"?800:560,k==="front"?450:315)}}catch(e){console.warn(e)}
+  try{if(k==="overview"){THUMBS._overview=snap({cut:false},"overview",960,540)}else{(THUMBS[s.id]=THUMBS[s.id]||{})[k]=snap(s,k,k==="front"?640:400,k==="front"?360:225)}}catch(e){console.warn(e)}
   if(k==="overview")refreshThumbs();
-  setTimeout(step,60);
+  setTimeout(step,140);
  };step();
 }
 function refreshThumbs(){

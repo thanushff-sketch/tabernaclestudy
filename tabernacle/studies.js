@@ -741,7 +741,7 @@ studiesRouter = function(){
     }
     const lang = (typeof LANG !== "undefined" ? LANG : "en");
     if (lang !== lastLang){ lastLang = lang; setTimeout(()=>{ refreshStudiesNavButtons(); }, 30); }
-  }, 400);
+  }, 1000);
 })();
 
 /* ------------------------------------------------------------

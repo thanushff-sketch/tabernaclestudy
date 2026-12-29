@@ -954,7 +954,7 @@ window.addEventListener("hashchange", ()=> setTimeout(()=>{ pgRender(); pgNavBut
     if (app.dataset.pg !== h) setTimeout(pgRender, 20);
     const lang = (typeof LANG !== "undefined" ? LANG : "en");
     if (lang !== lastLang){ lastLang = lang; setTimeout(pgRender, 20); }
-  }, 400);
+  }, 1000);
 })();
 
 } /* end TABERNACLE_PAGES guard */

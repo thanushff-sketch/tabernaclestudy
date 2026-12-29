@@ -464,7 +464,7 @@ header.bar nav.nav button[aria-pressed="true"]{opacity:1;color:#f3d77a!important
     if (lang !== srLastLang) { srLastLang = lang; srRender(); srNavButtons(); return; }
     const want = (h === "home" || ORIG_SECTION.test(h)) ? h : (h === "history" || isPG(h)) ? h : isSTUD(h) ? h : "";
     if (want && a.dataset.rt !== want && a.dataset.pg !== want && a.dataset.study !== want) srRender();
-  }, 600);
+  }, 1200);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setTimeout(srBoot, 30));

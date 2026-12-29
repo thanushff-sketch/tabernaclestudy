@@ -287,7 +287,7 @@ window.addEventListener("hashchange", ()=>{
   }, 15);
 }, false);
 
-setInterval(rtGuard, 400);
+setInterval(rtGuard, 1000);
 
 })();
 } /* end TABERNACLE_ROUTER guard */
