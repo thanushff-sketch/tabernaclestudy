@@ -177,6 +177,16 @@
 /* ===== The Wilderness Journey — YouTube-style player ===== */
 .journey{position:relative;margin:34px 0 10px;border:1px solid rgba(217,181,74,.4);border-radius:16px;overflow:hidden;background:#0b1a3a;color:#efe9d8;box-shadow:0 18px 60px rgba(0,0,0,.45);display:flex;flex-direction:column}
 .journey *{box-sizing:border-box}
+/* static poster mode — only the map + play button; no other information */
+.journey:not(.jr-active) .jr-side,.journey:not(.jr-active) .jr-bar,.journey:not(.jr-active) .jr-note{display:none}
+.journey:not(.jr-active) .jr-main{grid-template-columns:1fr}
+.journey:not(.jr-active) #jr-label{display:none}
+.journey:not(.jr-active) .jr-stop{pointer-events:none}
+.journey:not(.jr-active) .jr-player{cursor:pointer}
+/* when active (play clicked): show side bars, station line, year/route info */
+.journey.jr-active .jr-side{display:block!important}
+.journey.jr-active .jr-bar{display:block!important}
+.journey.jr-active .jr-note{display:block!important}
 .journey:fullscreen{margin:0;border:0;border-radius:0;background:#06122e;width:100vw;height:100vh;box-shadow:none}
 .journey.jr-cssfs{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;background:#06122e;width:100vw;height:100vh}
 .journey.jr-cssfs .jr-main{max-height:none}
@@ -464,6 +474,7 @@
       if (idx >= LAST) go(0);
       playing = true;
       section.classList.add("jr-playing");
+      section.classList.add("jr-active");
       playBtn.textContent = "❚❚";
       playBtn.setAttribute("aria-label", L("Pause", "ఆపు"));
       timer = setInterval(tick, reduce ? 1200 : DWELL);
@@ -479,7 +490,7 @@
     }
 
     playBtn.addEventListener("click", () => (playing ? pause() : play()));
-    bigPlay.addEventListener("click", () => { pause(); play(); });
+    bigPlay.addEventListener("click", () => { section.classList.add("jr-active"); pause(); play(); });
     section.querySelector("#jr-prev").addEventListener("click", () => { pause(); go(idx - 1); });
     section.querySelector("#jr-next").addEventListener("click", () => { pause(); go(idx + 1); });
     minBtn.addEventListener("click", exitFs);
