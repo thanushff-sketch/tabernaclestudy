@@ -407,7 +407,7 @@
     const DWELL = 1700; /* ms per station while playing */
 
     function render() {
-      if (!total) measure();
+      if (!total) { measure(); if (!total) return; }
       const s = STATIONS[idx];
       const f = fractions[idx] || 0;
       walked.setAttribute("stroke-dasharray", `${(total * f).toFixed(2)} 99999`);
