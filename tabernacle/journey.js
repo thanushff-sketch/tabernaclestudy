@@ -538,19 +538,16 @@
   function mountNow() {
     try {
       const app = document.getElementById("app");
-      if (!app || document.getElementById("journey")) return;
+      if (!app) return;
       const hash = (location.hash || "").replace(/^#\/?/, "");
       const isHistory = app.dataset.pg === "history" || /(^|\/)history$/.test(hash) || hash === "history";
       if (!isHistory) return;
-      const head = app.querySelector(".view-head");
-      const wrap = head ? head.closest(".wrap") : null;
+      if (document.getElementById("journey")) return;
       injectCSS();
       const holder = document.createElement("div");
-      holder.className = "wrap";
       holder.innerHTML = markup();
       const section = holder.firstElementChild;
-      if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(section, wrap.nextSibling);
-      else app.prepend(section);
+      app.appendChild(section);
       wire(section);
     } catch (e) { /* never break the site */ if (window.console) console.warn("journey:", e); }
   }
