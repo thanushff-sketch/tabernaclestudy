@@ -1340,8 +1340,10 @@ function mount3D(){
  let hoverT=0;function hover(e){const n=performance.now();if(n-hoverT<80)return;hoverT=n;cv.style.cursor=pickAt(e)?"pointer":"grab"}
  // loop
  const vis=new IntersectionObserver(en=>{g.running=en[0].isIntersecting&&!document.hidden;if(g.running){cancelAnimationFrame(RAF);g.last=performance.now();RAF=requestAnimationFrame(loop)}});vis.observe(wrap);
- document.addEventListener("visibilitychange",()=>{if(document.hidden){g.running=false;cancelAnimationFrame(RAF)}else{g.running=true;g.last=performance.now();cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop)}});
+ // Immediately start running when the canvas mounts — the 3D tabernacle should always animate
  g.running=true;g.last=performance.now();
+ cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){g.running=false;cancelAnimationFrame(RAF)}else{g.running=true;g.last=performance.now();cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop)}});
  const v3=new g.T.Vector3();
  let lastT=0; /* idle throttle: while nothing moves, redraw at ~30 fps instead of 60 */
  function loop(now){
