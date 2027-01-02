@@ -323,7 +323,7 @@
         <span><i class="ln"></i>${esc(L("Full itinerary — Num 33", "పూర్ణ యాత్ర — సంఖ్యా 33"))}</span>
         <span><b id="jr-route-now"></b></span>
       </div>
-      <div class="jr-box" id="jr-year"><div class="k">${esc(L("Year", "సంవత్సరము"))}</div><div class="t" id="jr-year-t"></div><div class="v" id="jr-year-v"></div></div>
+      
       <div class="jr-box on" id="jr-current"><div class="k" id="jr-cur-k"></div><div class="name" id="jr-cur-name"></div><span class="ref" id="jr-cur-ref"></span></div>
       <div class="k" style="font-family:var(--display,serif);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#6fb1ff">${esc(L("Stage info", "దశ యొక్క సమాచారము"))}</div>
       <div id="jr-stagelist">${stageCards}</div>
