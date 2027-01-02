@@ -192,7 +192,7 @@
 .journey.jr-cssfs .jr-main{max-height:none}
 .jr-main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);flex:1 1 auto;min-height:0}
 .jr-player{position:relative;min-height:420px;background:#0b1a3a;overflow:hidden}
-.jr-svg{width:100%;height:100%;display:block;position:absolute;inset:0}
+.jr-svg{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain}
 .journey:not(.jr-cssfs):not(:fullscreen) .jr-svg{position:relative;height:auto;aspect-ratio:1.45}
 .journey:not(.jr-cssfs):not(:fullscreen) .jr-player{min-height:0}
 .jr-side{display:flex;flex-direction:column;gap:10px;padding:12px;border-left:1px solid rgba(217,181,74,.25);background:rgba(5,12,30,.55);overflow:auto}
@@ -264,13 +264,12 @@
         <circle class="jr-dot" r="${s.major ? 0.9 : 0.55}" fill="${s.major ? "#ffd77a" : "#e6d8a8"}"/>
       </g>`).join("");
 
-    const stageCards = STAGES[te ? "te" : "en"].map((st) => `
-      <div class="jr-box jr-stage" data-stage="${st.k}">
-        <div class="k">${esc(L("Stage", "దశ"))} ${st.k} · ${esc(st.year)}</div>
-        <div class="t">${esc(st.title)}</div>
-        <div class="v">${esc(st.verse)}</div>
-        <div class="d">${esc(st.desc)}</div>
-      </div>`).join("");
+    const stageCards = `<div class="jr-box jr-stage" id="jr-stagebox">
+      <div class="k" id="jr-stage-k"></div>
+      <div class="t" id="jr-stage-t"></div>
+      <div class="v" id="jr-stage-v"></div>
+      <div class="d" id="jr-stage-d"></div>
+    </div>`;;
 
     const ticks = STATIONS.map((s) => `<button class="jr-tick" data-n="${s.n}" style="left:${s.x}%" aria-label="${esc(s.en)}"><i></i><b>${s.n}</b></button>`).join("");
 
@@ -435,7 +434,15 @@
       curK.textContent = `${L("Station", "వసతి")} ${s.n} / ${LAST} · ${L("Stage", "దశ")} ${s.stage}`;
       curName.textContent = isTE() ? s.te : s.en;
       curRef.textContent = s.ref;
-      cards.forEach((c) => c.classList.toggle("on", Number(c.dataset.stage) === s.stage));
+      const stgBox = stageOf(idx);
+      const sk = section.querySelector("#jr-stage-k");
+      const st = section.querySelector("#jr-stage-t");
+      const sv = section.querySelector("#jr-stage-v");
+      const sd = section.querySelector("#jr-stage-d");
+      if (sk && stgBox) { sk.textContent = L("Stage","దశ") + " " + stgBox.k + " · " + stgBox.year; }
+      if (st && stgBox) { st.textContent = stgBox.title; }
+      if (sv && stgBox) { sv.textContent = stgBox.verse; }
+      if (sd && stgBox) { sd.textContent = stgBox.desc; }
       stops.forEach((el) => el.classList.toggle("on", Number(el.dataset.n) === s.n));
     }
 
