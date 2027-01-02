@@ -743,7 +743,7 @@ ${bannerHTML(topicSpot(n),x.en,t("topic")+" "+n,p.pic)}
 }
 
 /* ---------- router ---------- */
-function render(){
+function render(){ if (typeof mount3D === "function" && document.getElementById("stage-canvas") && (!window.G || !G.running)) mount3D();
  unmount3D();
  document.documentElement.lang=LANG;
  setTimeout(()=>{if(!document.getElementById("stage")&&G&&!G.thumbs){G.thumbs="pending";setTimeout(captureThumbs,2500)}},400);
@@ -1443,6 +1443,7 @@ render();
 <script src="pages.js"></script>
 <script src="router.js"></script>
 <script src="content-deep.js"></script>
+<script src="tabernacle/body-study.js"></script>
 <script src="site-router.js"></script>
 <script src="journey.js"></script>
 </body></html>
