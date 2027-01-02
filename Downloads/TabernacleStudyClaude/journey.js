@@ -429,8 +429,8 @@
       count.textContent = `${esc(L("Station", "వసతి"))} ${s.n} / ${LAST} · ${esc(L("Stage", "దశ"))} ${s.stage}`;
       text.textContent = note;
       routeNow.textContent = `${s.n} / ${LAST} · ${isTE() ? s.te : s.en}`;
-      yearT.textContent = stg ? stg.year : "";
-      yearV.textContent = stg ? stg.verse : "";
+      if (yearT) yearT.textContent = stg ? stg.year : "";
+      if (yearV) yearV.textContent = stg ? stg.verse : "";
       curK.textContent = `${L("Station", "వసతి")} ${s.n} / ${LAST} · ${L("Stage", "దశ")} ${s.stage}`;
       curName.textContent = isTE() ? s.te : s.en;
       curRef.textContent = s.ref;
